@@ -7,7 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Upgrading from 1.1.0
+Back up your database, then run `flask db upgrade`. Existing accounts get a type based on their name and
+settings (checking, savings, credit card or retirement). Check them under Admin → Accounts, and change any that are wrong.
+
 ### Added
+- Account types for retirement, brokerage, real estate, vehicles, other assets and loans, with balance history.
+- Net worth report, pension support, and dashboard cards for net worth and retirement.
 - Compare Years report: spending and income by category for two years, over the same dates.
 - `docker_pi/`: run on a Raspberry Pi with a database on another machine, such as a NAS.
 - `REGISTRATION_ENABLED` setting to turn off sign-up once everyone has an account.
