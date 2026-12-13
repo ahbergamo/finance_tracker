@@ -24,6 +24,7 @@ Design documents help us:
 ### Planned Enhancements
 
 - [Retirement Accounts Enhancement](retirement-accounts.md) - Advanced retirement tracking with contribution goals and projections (🟡 Draft, depends on Account Management)
+- [Recurring Transactions](recurring-transactions.md) - Track expected bills and subscriptions, flag missing or duplicate charges (🟡 Draft)
 
 ### Document Dependencies
 
