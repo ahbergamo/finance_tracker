@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Compare Years{% endblock %}
+
+{% macro money(value) %}{{ "-" if value < 0 else "" }}${{ "{:,.2f}".format(value|abs) }}{% endmacro %}
+
+{% macro change_cells(row, increase_is_good) %}
+{% set good = (row.change > 0) == increase_is_good %}
+{% set color = "" if row.change == 0 else ("text-success" if good else "text-danger") %}
+<td class="text-end {{ color }}">{{ "+" if row.change > 0 else "" }}{{ money(row.change) }}</td>
+<td class="text-end {{ color }}">
+  {% if row.percent is not none and row.percent > 999 %}&gt;999%{% elif row.percent is not none %}{{ "{:+d}".format(row.percent) if row.percent else "0" }}%{% elif row.first == 0 %}new{% else %}&ndash;{% endif %}
+</td>
+{% endmacro %}
+
+{% macro amount_cell(row, period, value) %}
+<td class="text-end">
+  <a href="{{ url_for('transactions.transactions', category_id=row.category_id, time_filter='custom', start_date=period[0], end_date=period[1]) }}">{{ money(value) }}</a>
+</td>
+{% endmacro %}
+
+{% macro comparison_table(id, title, rows, total, increase_is_good) %}
+<h4 class="mt-4">{{ title }}</h4>
+<div class="table-responsive">
+  <table class="table table-striped" id="{{ id }}">
+    <thead>
+      <tr>
+        <th>Category</th>
+        <th class="text-end">{{ first_year }}</th>
+        <th class="text-end">{{ second_year }}</th>
+        <th class="text-end">Change</th>
+        <th class="text-end">%</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="fw-bold">
+        <td>{{ total.name }}</td>
+        <td class="text-end">{{ money(total.first) }}</td>
+        <td class="text-end">{{ money(total.second) }}</td>
+        {{ change_cells(total, increase_is_good) }}
+      </tr>
+      {% for row in rows %}
+      <tr>
+        <td>{{ row.name }}</td>
+        {{ amount_cell(row, comparison.periods[0], row.first) }}
+        {{ amount_cell(row, comparison.periods[1], row.second) }}
+        {{ change_cells(row, increase_is_good) }}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endmacro %}
+
+{% block content %}
+<div class="container">
+  <h1 class="mb-4">Compare Years</h1>
+
+  {% if comparison %}
+  <form method="GET" action="{{ url_for('report.compare_years_report') }}" class="row g-3 mb-3">
+    {% for field, label, selected in [("first_year", "Compare", first_year), ("second_year", "With", second_year)] %}
+    <div class="col-6 col-md-2">
+      <label for="{{ field }}" class="form-label">{{ label }}</label>
+      <select name="{{ field }}" id="{{ field }}" class="form-select">
+        {% for year in years %}
+        <option value="{{ year }}" {% if year == selected %}selected{% endif %}>{{ year }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% endfor %}
+    <div class="col-md-4">
+      <label for="period" class="form-label">Period</label>
+      <select name="period" id="period" class="form-select">
+        <option value="same" {% if same_dates %}selected{% endif %}>Same dates in both years</option>
+        <option value="full" {% if not same_dates %}selected{% endif %}>Full years</option>
+      </select>
+    </div>
+    <div class="col-md-2 align-self-end">
+      <button type="submit" class="btn btn-primary">Apply</button>
+    </div>
+  </form>
+
+  <p class="text-muted">
+    January 1 to {{ comparison.periods[1][1].strftime("%B") }} {{ comparison.periods[1][1].day }} of each year.
+    Biggest changes first. Refunds are subtracted and transfers are left out. Click an amount to see its transactions.
+  </p>
+
+  {{ comparison_table("spending-table", "Spending", comparison.spending, comparison.spending_total, false) }}
+  {{ comparison_table("income-table", "Income", comparison.income, comparison.income_total, true) }}
+  {% else %}
+  <p class="text-muted">You need transactions in at least two different years to compare them.</p>
+  {% endif %}
+</div>
+{% endblock %}

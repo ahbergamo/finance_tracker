@@ -42,6 +42,18 @@ Year-end financial summary:
 - Long-term trend analysis
 - Setting next year's goals
 
+### Compare Years
+
+**Path:** Reports → Compare Years
+
+See how spending and income in every category changed between two years:
+
+- Dollar and percent change per category, biggest changes first
+- **Same dates in both years** (default) keeps a partial year fair: the current year is compared up to its newest transaction
+- **Full years** compares January through December
+- Refunds are subtracted from spending, and transfers are left out
+- Click an amount to see the transactions behind it
+
 ### Income & Expense Report
 
 **Path:** Reports → Income & Expense
