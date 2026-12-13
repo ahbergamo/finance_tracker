@@ -1,0 +1,35 @@
+# FRacker on a Raspberry Pi, using an existing MySQL/MariaDB server on the network.
+# Deploy with docker_pi/deploy.sh. See docker_pi/README.md.
+name: finance_tracker
+
+services:
+  finance_tracker:
+    build:
+      context: ..
+      dockerfile: docker_pi/Dockerfile
+    env_file:
+      - path: ../.env
+        format: raw
+    environment:
+      FLASK_CONFIG: config.config.ProductionConfig
+      REDIS_URL: redis://redis:6379
+    ports:
+      - "1310:5000"
+    depends_on:
+      - redis
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:5000/login', timeout=5)"]
+      interval: 60s
+      timeout: 10s
+      start_period: 60s
+    restart: unless-stopped
+
+  # Login sessions only; not published outside this compose network.
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+
+volumes:
+  redis_data:

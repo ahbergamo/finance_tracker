@@ -37,12 +37,15 @@ def create_app(test_config=None):
 
     if not app.debug:
         app.config.update(
-            SESSION_COOKIE_SECURE=True,     # Only send over HTTPS
+            # Only send over HTTPS, unless explicitly disabled for a plain-HTTP home network
+            SESSION_COOKIE_SECURE=os.environ.get("SESSION_COOKIE_SECURE", "true").lower() != "false",
             SESSION_COOKIE_HTTPONLY=True,   # Not accessible to JavaScript
             SESSION_COOKIE_SAMESITE="Lax",  # Protect against CSRF
         )
 
     app.config.setdefault('REMEMBER_COOKIE_DURATION', timedelta(days=30))
+    # Set REGISTRATION_ENABLED=false once everyone has an account
+    app.config.setdefault('REGISTRATION_ENABLED', os.environ.get("REGISTRATION_ENABLED", "true").lower() != "false")
     app.config["SESSION_TYPE"] = "redis"
     app.config["SESSION_PERMANENT"] = True
 
