@@ -284,8 +284,13 @@ def dashboard():
 
     # Retrieve and process category totals
     category_totals = get_category_totals(family_user_ids, start_date, end_date)
-    income_category_totals_all = [(cat, total) for cat, total in category_totals if total > 0]
-    expense_category_totals_all = [(cat, total) for cat, total in category_totals if total < 0]
+    # Largest first; expense totals are negative, so ascending order puts the biggest at the top
+    income_category_totals_all = sorted(
+        [(cat, total) for cat, total in category_totals if total > 0], key=lambda x: x[1], reverse=True
+    )
+    expense_category_totals_all = sorted(
+        [(cat, total) for cat, total in category_totals if total < 0], key=lambda x: x[1]
+    )
 
     income_labels, income_data, income_ids, income_rest_ids = process_category_totals(income_category_totals_all, income_chart_top_n)
     expense_labels, expense_data, expense_ids, expense_rest_ids = process_category_totals(expense_category_totals_all, expense_chart_top_n)

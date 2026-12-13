@@ -414,6 +414,18 @@
                 <span>${{ "{:,.0f}".format(net_worth_data.summary.real_estate.total) }}</span>
               </li>
               {% endif %}
+              {% if net_worth_data.summary.vehicle.total != 0 or net_worth_data.summary.vehicle.accounts %}
+              <li class="list-group-item d-flex justify-content-between py-1 px-0">
+                <span>Vehicles</span>
+                <span>${{ "{:,.0f}".format(net_worth_data.summary.vehicle.total) }}</span>
+              </li>
+              {% endif %}
+              {% if net_worth_data.summary.other_asset.total != 0 or net_worth_data.summary.other_asset.accounts %}
+              <li class="list-group-item d-flex justify-content-between py-1 px-0">
+                <span>Other Assets</span>
+                <span>${{ "{:,.0f}".format(net_worth_data.summary.other_asset.total) }}</span>
+              </li>
+              {% endif %}
               {% if net_worth_data.summary.loan.total != 0 or net_worth_data.summary.loan.accounts %}
               <li class="list-group-item d-flex justify-content-between py-1 px-0">
                 <span>Loans</span>
