@@ -1,51 +1,155 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>Add Account Type</h1>
-<div class="mb-3">
-  <label for="predefined-select" class="form-label">Pre-defined Account Type</label>
-  <select id="predefined-select" class="form-select form-select-sm">
-    <option value="">-- Select a pre-defined account type --</option>
-    {% for pre in pre_defined_accounts %}
-    <option value="{{ pre.id }}" data-name="{{ pre.name }}" data-category="{{ pre.category_field }}"
-      data-date="{{ pre.date_field }}" data-amount="{{ pre.amount_field }}"
-      data-description="{{ pre.description_field }}" data-positive="{{ pre.positive_expense|lower }}">
-      {{ pre.name }}
-    </option>
-    {% endfor %}
-  </select>
-</div>
+<h1>Add Account</h1>
 <form method="POST">
   {{ form.hidden_tag() }}
+
   <div class="mb-3">
     {{ form.name.label(class="form-label") }}
     {{ form.name(class="form-control form-control-sm") }}
   </div>
-  <div class="mb-3">
-    {{ form.category_field.label(class="form-label") }}
-    {{ form.category_field(class="form-control form-control-sm") }}
+
+  <div class="row mb-3">
+    <div class="col-md-4">
+      {{ form.account_type.label(class="form-label") }}
+      {{ form.account_type(class="form-select form-select-sm", id="account-type-select") }}
+    </div>
+    <div class="col-md-4" id="retirement-type-container" style="display: none;">
+      {{ form.retirement_type.label(class="form-label") }}
+      {{ form.retirement_type(class="form-select form-select-sm", id="retirement-type-select") }}
+    </div>
+    <div class="col-md-4" id="initial-balance-container">
+      {{ form.initial_balance.label(class="form-label") }}
+      <div class="input-group input-group-sm">
+        <span class="input-group-text">$</span>
+        {{ form.initial_balance(class="form-control form-control-sm", step="0.01") }}
+      </div>
+    </div>
   </div>
-  <div class="mb-3">
-    {{ form.date_field.label(class="form-label") }}
-    {{ form.date_field(class="form-control form-control-sm") }}
+
+  <!-- Pension-specific fields -->
+  <div class="row mb-3" id="pension-fields" style="display: none;">
+    <div class="col-md-4">
+      {{ form.pension_monthly_benefit.label(class="form-label") }}
+      <div class="input-group input-group-sm">
+        <span class="input-group-text">$</span>
+        {{ form.pension_monthly_benefit(class="form-control form-control-sm", step="0.01") }}
+        <span class="input-group-text">/month</span>
+      </div>
+    </div>
+    <div class="col-md-4">
+      {{ form.pension_start_date.label(class="form-label") }}
+      {{ form.pension_start_date(class="form-control form-control-sm", type="date") }}
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">&nbsp;</label>
+      <div class="form-text small">
+        <strong>Note:</strong> Estimated present value will be calculated automatically using a 4% discount rate and 20-year payout assumption.
+      </div>
+    </div>
   </div>
-  <div class="mb-3">
-    {{ form.amount_field.label(class="form-label") }}
-    {{ form.amount_field(class="form-control form-control-sm") }}
+
+  <div class="mb-3" id="predefined-container" style="display: none;">
+    <label for="predefined-select" class="form-label">Pre-defined Account Template</label>
+    <select id="predefined-select" class="form-select form-select-sm">
+      <option value="">-- Select a template (optional) --</option>
+      {% for pre in pre_defined_accounts %}
+      <option value="{{ pre.id }}" data-name="{{ pre.name }}" data-category="{{ pre.category_field }}"
+        data-date="{{ pre.date_field }}" data-amount="{{ pre.amount_field }}"
+        data-description="{{ pre.description_field }}" data-positive="{{ pre.positive_expense|lower }}">
+        {{ pre.name }}
+      </option>
+      {% endfor %}
+    </select>
+    <div class="form-text">Select a template to auto-fill CSV settings for common banks.</div>
   </div>
-  <div class="mb-3">
-    {{ form.description_field.label(class="form-label") }}
-    {{ form.description_field(class="form-control form-control-sm") }}
+
+  <div id="csv-fields" style="display: none;">
+    <h5 class="mt-4 mb-3">CSV Import Settings</h5>
+    <p class="text-muted small">Configure how to parse CSV files for this account.</p>
+
+    <div class="mb-3">
+      {{ form.category_field.label(class="form-label") }}
+      {{ form.category_field(class="form-control form-control-sm") }}
+    </div>
+    <div class="mb-3">
+      {{ form.date_field.label(class="form-label") }}
+      {{ form.date_field(class="form-control form-control-sm") }}
+    </div>
+    <div class="mb-3">
+      {{ form.amount_field.label(class="form-label") }}
+      {{ form.amount_field(class="form-control form-control-sm") }}
+    </div>
+    <div class="mb-3">
+      {{ form.description_field.label(class="form-label") }}
+      {{ form.description_field(class="form-control form-control-sm") }}
+    </div>
+    <div class="form-check mb-3">
+      {{ form.positive_expense(class="form-check-input") }}
+      {{ form.positive_expense.label(class="form-check-label") }}
+    </div>
   </div>
-  <div class="form-check mb-3">
-    {{ form.positive_expense(class="form-check-input") }}
-    {{ form.positive_expense.label(class="form-check-label") }}
-  </div>
+
   <div>
     {{ form.submit(class="btn btn-primary") }}
     <a href="{{ url_for('account_types.index') }}" class="btn btn-secondary">Cancel</a>
   </div>
 </form>
+
 <script>
+  var csvFieldIds = [
+    "{{ form.category_field.id }}",
+    "{{ form.date_field.id }}",
+    "{{ form.amount_field.id }}",
+    "{{ form.description_field.id }}"
+  ];
+
+  function setCsvFieldsEnabled(enabled) {
+    csvFieldIds.forEach(function(id) {
+      var field = document.getElementById(id);
+      if (!enabled) field.value = "";
+      field.disabled = !enabled;
+    });
+    var positiveExpense = document.getElementById("{{ form.positive_expense.id }}");
+    if (!enabled) positiveExpense.checked = false;
+    positiveExpense.disabled = !enabled;
+    document.getElementById("csv-fields").style.display = enabled ? "block" : "none";
+    document.getElementById("predefined-container").style.display = enabled ? "block" : "none";
+    // Reset pre-defined selection when hiding
+    if (!enabled) {
+      document.getElementById("predefined-select").selectedIndex = 0;
+    }
+  }
+
+  function updatePensionFields() {
+    var retirementType = document.getElementById('retirement-type-select').value;
+    var isPension = (retirementType === 'pension');
+    document.getElementById('pension-fields').style.display = isPension ? 'flex' : 'none';
+    // Hide initial balance for pensions since we calculate PV from benefit
+    document.getElementById('initial-balance-container').style.display = isPension ? 'none' : 'block';
+  }
+
+  // Show/hide retirement type, pre-defined dropdown, and CSV fields based on account type
+  document.getElementById('account-type-select').addEventListener('change', function() {
+    var retirementContainer = document.getElementById('retirement-type-container');
+    var isTransactionBased = (this.value === 'checking' || this.value === 'savings' || this.value === 'credit_card');
+
+    retirementContainer.style.display = (this.value === 'retirement') ? 'block' : 'none';
+    setCsvFieldsEnabled(isTransactionBased);
+
+    // Reset pension fields when switching away from retirement
+    if (this.value !== 'retirement') {
+      document.getElementById('pension-fields').style.display = 'none';
+      document.getElementById('initial-balance-container').style.display = 'block';
+    } else {
+      updatePensionFields();
+    }
+  });
+
+  // Show/hide pension fields based on retirement type
+  document.getElementById('retirement-type-select').addEventListener('change', updatePensionFields);
+
+  // Pre-defined account selection
   document.getElementById('predefined-select').addEventListener('change', function () {
     var selectedOption = this.options[this.selectedIndex];
     if (selectedOption.value) {

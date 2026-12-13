@@ -44,6 +44,9 @@ def register():
     """
     Handle user registration requests. Validates the registration form and creates a new user.
     """
+    if not current_app.config["REGISTRATION_ENABLED"]:
+        flash("Sign-up is turned off.", "warning")
+        return redirect(url_for("auth.login"))
     form = RegistrationForm()
     if form.validate_on_submit():
         current_app.logger.info("Registration attempt for user: %s", form.username.data)

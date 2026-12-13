@@ -1,18 +1,14 @@
 {% extends "base.html" %}
 {% block content %}
 <div class="container">
-  <h1 class="mb-4">Account Types</h1>
-  <a href="{{ url_for('account_types.add_account_type') }}" class="btn btn-outline-primary btn-sm me-2">Add Account
-    Type</a>
+  <h1 class="mb-4">Accounts</h1>
+  <a href="{{ url_for('account_types.add_account_type') }}" class="btn btn-outline-primary btn-sm me-2">Add Account</a>
   <table class="table table-striped mt-4">
     <thead>
       <tr>
         <th>Name</th>
-        <th>CSV Column for Spending Category</th>
-        <th>CSV Column for Date</th>
-        <th>CSV Column for Amount</th>
-        <th>CSV Column for Description</th>
-        <th>Positive Expense?</th>
+        <th>Type</th>
+        <th class="text-end">Balance</th>
         <th>Actions</th>
       </tr>
     </thead>
@@ -20,23 +16,71 @@
       {% for account_type in account_types %}
       <tr>
         <td>{{ account_type.name }}</td>
-        <td>{{ account_type.category_field }}</td>
-        <td>{{ account_type.date_field }}</td>
-        <td>{{ account_type.amount_field }}</td>
-        <td>{{ account_type.description_field }}</td>
-        <td>{{ 'Yes' if account_type.positive_expense else 'No' }}</td>
+        <td>
+          {% if account_type.account_type == 'checking' %}
+            Checking
+          {% elif account_type.account_type == 'savings' %}
+            Savings
+          {% elif account_type.account_type == 'credit_card' %}
+            Credit Card
+          {% elif account_type.account_type == 'retirement' %}
+            Retirement
+            {% if account_type.retirement_type %}
+              <small class="text-muted">
+                ({% if account_type.retirement_type == 'traditional_401k' %}Traditional 401(k)
+                {% elif account_type.retirement_type == 'roth_401k' %}Roth 401(k)
+                {% elif account_type.retirement_type == 'traditional_ira' %}Traditional IRA
+                {% elif account_type.retirement_type == 'roth_ira' %}Roth IRA
+                {% elif account_type.retirement_type == 'sep_ira' %}SEP IRA
+                {% elif account_type.retirement_type == '403b' %}403(b)
+                {% elif account_type.retirement_type == 'pension' %}Pension
+                {% endif %})
+              </small>
+            {% endif %}
+            {% if account_type.retirement_type == 'pension' and account_type.pension_monthly_benefit %}
+              <br><small class="text-muted">${{ "{:,.2f}".format(account_type.pension_monthly_benefit) }}/mo starting {{ account_type.pension_start_date.strftime('%b %Y') if account_type.pension_start_date else 'TBD' }}</small>
+            {% endif %}
+          {% elif account_type.account_type == 'brokerage' %}
+            Brokerage
+          {% elif account_type.account_type == 'real_estate' %}
+            Real Estate
+          {% elif account_type.account_type == 'vehicle' %}
+            Vehicle
+          {% elif account_type.account_type == 'other_asset' %}
+            Other Asset
+          {% elif account_type.account_type == 'loan' %}
+            Loan
+          {% else %}
+            {{ account_type.account_type|default('Checking')|title }}
+          {% endif %}
+        </td>
+        <td class="text-end">
+          {% set balance = account_balances.get(account_type.id, 0) %}
+          {% if balance < 0 %}
+            <span class="text-danger">${{ "{:,.2f}".format(balance) }}</span>
+          {% else %}
+            ${{ "{:,.2f}".format(balance) }}
+          {% endif %}
+        </td>
         <td>
           <div class="d-inline-flex" style="gap: 0.5rem;">
+            {% if account_type.account_type in ['retirement', 'brokerage', 'real_estate', 'vehicle', 'other_asset', 'loan'] and account_type.retirement_type != 'pension' %}
+            <a href="{{ url_for('balance_history.index', account_id=account_type.id) }}" class="btn btn-outline-success"
+              style="width: 2.5rem; height: 2.5rem; display: inline-flex; align-items: center; justify-content: center;"
+              data-bs-toggle="tooltip" data-bs-placement="top" title="Balance History">
+              <i class="bi bi-graph-up fs-5"></i>
+            </a>
+            {% endif %}
             <a href="{{ url_for('account_types.edit_account_type', id=account_type.id) }}" class="btn btn-primary"
               style="width: 2.5rem; height: 2.5rem; display: inline-flex; align-items: center; justify-content: center;"
-              data-bs-toggle="tooltip" data-bs-placement="top" title="Edit Account Type">
+              data-bs-toggle="tooltip" data-bs-placement="top" title="Edit Account">
               <i class="bi bi-pencil-square fs-5"></i>
             </a>
             <form action="{{ url_for('account_types.delete_account_type', id=account_type.id) }}" method="POST"
-              style="margin: 0;" onsubmit="return confirm('Are you sure you want to delete this account type?');">
+              style="margin: 0;" onsubmit="return confirm('Are you sure you want to delete this account?');">
               <button type="submit" class="btn btn-primary"
                 style="width: 2.5rem; height: 2.5rem; display: inline-flex; align-items: center; justify-content: center;"
-                data-bs-toggle="tooltip" data-bs-placement="top" title="Delete Account Type">
+                data-bs-toggle="tooltip" data-bs-placement="top" title="Delete Account">
                 <i class="bi bi-trash fs-5"></i>
               </button>
             </form>

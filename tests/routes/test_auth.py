@@ -1,3 +1,6 @@
+from app.models.user import User
+
+
 def test_get_login(client):
     """
     Ensure the login page is accessible.
@@ -76,3 +79,22 @@ def test_change_password(client, app):
     # Successful change should redirect the user to the login page.
     assert response.status_code == 200
     assert b"Login" in response.data
+
+
+def test_registration_can_be_turned_off(client, app):
+    """
+    With REGISTRATION_ENABLED off, sign-up is refused and its links are hidden.
+    """
+    assert b"/register" in client.get("/login").data
+
+    app.config["REGISTRATION_ENABLED"] = False
+    assert b"/register" not in client.get("/login").data
+    response = client.post("/register", data={
+        "username": "newuser",
+        "email": "newuser@example.com",
+        "family_name": "Family_1",
+        "password": "Test@123",
+        "confirm_password": "Test@123"
+    }, follow_redirects=True)
+    assert b"Sign-up is turned off." in response.data
+    assert User.query.filter_by(username="newuser").first() is None

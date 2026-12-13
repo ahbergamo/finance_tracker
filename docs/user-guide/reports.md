@@ -42,6 +42,18 @@ Year-end financial summary:
 - Long-term trend analysis
 - Setting next year's goals
 
+### Compare Years
+
+**Path:** Reports → Compare Years
+
+See how spending and income in every category changed between two years:
+
+- Dollar and percent change per category, biggest changes first
+- **Same dates in both years** (default) keeps a partial year fair: the current year is compared up to its newest transaction
+- **Full years** compares January through December
+- Refunds are subtracted from spending, and transfers are left out
+- Click an amount to see the transactions behind it
+
 ### Income & Expense Report
 
 **Path:** Reports → Income & Expense
@@ -77,6 +89,24 @@ Track retirement savings and contributions:
 - Contribution tracking
 - Progress toward goals
 - Account performance review
+
+### Net Worth Report
+
+**Path:** Reports → Net Worth
+
+Track your total net worth across all accounts:
+
+- Total assets and liabilities summary
+- Net worth calculation
+- Account breakdown by type (checking, savings, retirement, brokerage, credit cards)
+- 12-month net worth trend chart
+- Current balance for each account
+
+**Use Cases:**
+- Overall financial health tracking
+- Wealth building progress
+- Asset allocation review
+- Long-term financial planning
 
 ## Report Features
 

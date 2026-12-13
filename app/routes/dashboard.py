@@ -9,6 +9,7 @@ import datetime
 import calendar
 from dateutil.relativedelta import relativedelta
 from app.models.budget import Budget
+from app.services.reports.net_worth import get_net_worth_summary
 
 
 dashboard_bp = Blueprint("dashboard", __name__)
@@ -283,8 +284,13 @@ def dashboard():
 
     # Retrieve and process category totals
     category_totals = get_category_totals(family_user_ids, start_date, end_date)
-    income_category_totals_all = [(cat, total) for cat, total in category_totals if total > 0]
-    expense_category_totals_all = [(cat, total) for cat, total in category_totals if total < 0]
+    # Largest first; expense totals are negative, so ascending order puts the biggest at the top
+    income_category_totals_all = sorted(
+        [(cat, total) for cat, total in category_totals if total > 0], key=lambda x: x[1], reverse=True
+    )
+    expense_category_totals_all = sorted(
+        [(cat, total) for cat, total in category_totals if total < 0], key=lambda x: x[1]
+    )
 
     income_labels, income_data, income_ids, income_rest_ids = process_category_totals(income_category_totals_all, income_chart_top_n)
     expense_labels, expense_data, expense_ids, expense_rest_ids = process_category_totals(expense_category_totals_all, expense_chart_top_n)
@@ -307,6 +313,9 @@ def dashboard():
     # Prepare pie chart date range
     pie_start_date = start_date.strftime("%Y-%m-%d")
     pie_end_date = end_date.strftime("%Y-%m-%d")
+
+    # Get net worth summary (includes retirement data)
+    net_worth_data = get_net_worth_summary(current_user)
 
     return render_template("dashboard.html",
                            total_income=total_income,
@@ -337,5 +346,6 @@ def dashboard():
                            income_list_top_n=income_list_top_n,
                            expense_list_top_n=expense_list_top_n,
                            income_category_list=income_category_list,
-                           expense_category_list=expense_category_list
+                           expense_category_list=expense_category_list,
+                           net_worth_data=net_worth_data
                            )
