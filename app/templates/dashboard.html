@@ -3,7 +3,6 @@
 {% block extra_head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}?v=2">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
 {% endblock %}
 {% block content %}
 <div class="container">
@@ -173,7 +172,7 @@
     <div class="dashboard-card" id="card-monthlyCombined">
       <div class="card graph-box">
         <div class="card-header">
-          <span class="drag-handle"><i class="fa-solid fa-arrows-alt"></i></span>
+          <span class="drag-handle"><i class="bi bi-arrows-move"></i></span>
           Monthly Income & Expenses (12 months)
         </div>
         <div class="card-body">
@@ -184,7 +183,7 @@
     <div class="dashboard-card" id="card-monthlyNet">
       <div class="card graph-box">
         <div class="card-header">
-          <span class="drag-handle"><i class="fa-solid fa-arrows-alt"></i></span>
+          <span class="drag-handle"><i class="bi bi-arrows-move"></i></span>
           Monthly Net (12 months)
         </div>
         <div class="card-body">
@@ -195,11 +194,11 @@
     <div class="dashboard-card" id="card-incomeCategoriesChart">
       <div class="card graph-box">
         <div class="card-header position-relative text-center" style="padding-left: 40px;">
-          <span class="drag-handle" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); cursor: grab;">
-            <i class="fa-solid fa-arrows-alt"></i>
+          <span class="drag-handle">
+            <i class="bi bi-arrows-move"></i>
           </span>
           Income (12 months)
-          <i class="fa-solid fa-gear position-absolute" style="right: 10px; cursor: pointer;" data-bs-toggle="modal" data-bs-target="#incomeChartSettingsModal"></i>
+          <i class="bi bi-gear position-absolute" style="right: 10px; cursor: pointer;" data-bs-toggle="modal" data-bs-target="#incomeChartSettingsModal"></i>
         </div>
         <div class="card-body">
           <canvas id="incomeCategoriesChart"></canvas>
@@ -209,11 +208,11 @@
     <div class="dashboard-card" id="card-expenseCategoriesChart">
       <div class="card graph-box">
         <div class="card-header position-relative text-center" style="padding-left: 40px;">
-          <span class="drag-handle" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); cursor: grab;">
-            <i class="fa-solid fa-arrows-alt"></i>
+          <span class="drag-handle">
+            <i class="bi bi-arrows-move"></i>
           </span>
           Expense (12 months)
-          <i class="fa-solid fa-gear position-absolute" style="right: 10px; cursor: pointer;" data-bs-toggle="modal" data-bs-target="#expenseChartSettingsModal"></i>
+          <i class="bi bi-gear position-absolute" style="right: 10px; cursor: pointer;" data-bs-toggle="modal" data-bs-target="#expenseChartSettingsModal"></i>
         </div>
         <div class="card-body">
           <canvas id="expenseCategoriesChart"></canvas>
@@ -223,11 +222,11 @@
     <div class="dashboard-card" id="card-incomeCategoriesList">
       <div class="card graph-box">
         <div class="card-header position-relative text-center" style="padding-left: 40px;">
-          <span class="drag-handle" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); cursor: grab;">
-            <i class="fa-solid fa-arrows-alt"></i>
+          <span class="drag-handle">
+            <i class="bi bi-arrows-move"></i>
           </span>
           Income (12 months)
-          <i class="fa-solid fa-gear position-absolute" style="right: 10px; cursor: pointer;" data-bs-toggle="modal" data-bs-target="#incomeListSettingsModal"></i>
+          <i class="bi bi-gear position-absolute" style="right: 10px; cursor: pointer;" data-bs-toggle="modal" data-bs-target="#incomeListSettingsModal"></i>
         </div>
         <div class="card-body">
           {% if income_category_list %}
@@ -250,11 +249,11 @@
     <div class="dashboard-card" id="card-expenseCategoriesList">
       <div class="card graph-box">
         <div class="card-header position-relative text-center" style="padding-left: 40px;">
-          <span class="drag-handle" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); cursor: grab;">
-            <i class="fa-solid fa-arrows-alt"></i>
+          <span class="drag-handle">
+            <i class="bi bi-arrows-move"></i>
           </span>
           Expense (12 months)
-          <i class="fa-solid fa-gear position-absolute" style="right: 10px; cursor: pointer;" data-bs-toggle="modal" data-bs-target="#expenseListSettingsModal"></i>
+          <i class="bi bi-gear position-absolute" style="right: 10px; cursor: pointer;" data-bs-toggle="modal" data-bs-target="#expenseListSettingsModal"></i>
         </div>
         <div class="card-body">
           {% if expense_category_list %}
@@ -275,45 +274,43 @@
       </div>
     </div>
     <div class="dashboard-card" id="card-budgetActual">
-      <a href="{{ url_for('budgets.budgets') }}" class="text-decoration-none text-reset">
-        <div class="card graph-box">
-          <div class="card-header">
-            <span class="drag-handle"><i class="fa-solid fa-arrows-alt"></i></span>
-            Budget vs. Actual
-          </div>
-          <div class="card-body">
-            {% if budget_details %}
-            <ul class="list-group">
-              {% for budget in budget_details %}
-              <li class="list-group-item">
-                <div class="d-flex justify-content-between align-items-center">
-                  <div>
-                    <strong>{{ budget.name }}</strong><br>
-                    <small>
-                      Budgeted: ${{ "{:,.2f}".format(budget.budgeted) }} |
-                      Spent: ${{ "{:,.2f}".format(budget.spent) }}
-                    </small>
-                  </div>
-                  <div>
-                    <span class="badge {{ 'bg-danger' if budget.remaining < 0 else 'bg-dark' }}">
-                      Remaining: ${{ "{:,.2f}".format(budget.remaining) }}
-                    </span>
-                  </div>
-                </div>
-              </li>
-              {% endfor %}
-            </ul>
-            {% else %}
-            <p class="text-muted">No budget data available.</p>
-            {% endif %}
-          </div>
+      <div class="card graph-box">
+        <div class="card-header">
+          <span class="drag-handle"><i class="bi bi-arrows-move"></i></span>
+          <a href="{{ url_for('budgets.budgets') }}" class="text-decoration-none text-reset">Budget vs. Actual</a>
         </div>
-      </a>
+        <div class="card-body">
+          {% if budget_details %}
+          <div class="list-group">
+            {% for budget in budget_details %}
+            <a href="{{ budget.url }}" class="list-group-item list-group-item-action">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <strong>{{ budget.name }}</strong> <small class="text-muted">{{ budget.period }}</small><br>
+                  <small>
+                    Budgeted: ${{ "{:,.2f}".format(budget.budgeted) }} |
+                    Spent: ${{ "{:,.2f}".format(budget.spent) }}
+                  </small>
+                </div>
+                <div>
+                  <span class="badge {{ 'bg-danger' if budget.remaining < 0 else 'bg-dark' }}">
+                    Remaining: ${{ "{:,.2f}".format(budget.remaining) }}
+                  </span>
+                </div>
+              </div>
+            </a>
+            {% endfor %}
+          </div>
+          {% else %}
+          <p class="text-muted">No budget data available.</p>
+          {% endif %}
+        </div>
+      </div>
     </div>
     <div class="dashboard-card" id="card-recentTransactions">
       <div class="card graph-box">
         <div class="card-header">
-          <span class="drag-handle"><i class="fa-solid fa-arrows-alt"></i></span>
+          <span class="drag-handle"><i class="bi bi-arrows-move"></i></span>
           Recent Transactions
         </div>
         <div class="card-body">
@@ -342,7 +339,7 @@
     <div class="dashboard-card" id="card-cashFlow">
       <div class="card graph-box">
         <div class="card-header">
-          <span class="drag-handle"><i class="fa-solid fa-arrows-alt"></i></span>
+          <span class="drag-handle"><i class="bi bi-arrows-move"></i></span>
           Cash Flow (Current Month)
         </div>
         <div class="card-body">
@@ -354,84 +351,43 @@
       <a href="{{ url_for('report.net_worth_report') }}" class="text-decoration-none text-reset">
         <div class="card graph-box">
           <div class="card-header">
-            <span class="drag-handle"><i class="fa-solid fa-arrows-alt"></i></span>
+            <span class="drag-handle"><i class="bi bi-arrows-move"></i></span>
             Net Worth Summary
           </div>
           <div class="card-body">
+            {# Net worth leads on its own line; assets and liabilities share the line below, so full amounts fit on a phone. #}
+            <div class="text-center mb-2 net-worth-total">
+              <h6 class="text-muted mb-1">Net Worth</h6>
+              <div class="fs-2 fw-semibold {% if net_worth_data.net_worth >= 0 %}text-success{% else %}text-danger{% endif %}">
+                {{ "-" if net_worth_data.net_worth < 0 }}${{ "{:,.0f}".format(net_worth_data.net_worth|abs) }}
+              </div>
+            </div>
             <div class="row text-center mb-3">
-              <div class="col-4">
+              <div class="col-6">
                 <h6 class="text-muted mb-1">Assets</h6>
-                <h5 class="text-success mb-0">${{ "{:,.0f}".format(net_worth_data.total_assets) }}</h5>
+                <h5 class="text-success mb-0 text-nowrap">${{ "{:,.0f}".format(net_worth_data.total_assets) }}</h5>
               </div>
-              <div class="col-4">
+              <div class="col-6">
                 <h6 class="text-muted mb-1">Liabilities</h6>
-                <h5 class="text-danger mb-0">${{ "{:,.0f}".format(net_worth_data.total_liabilities) }}</h5>
-              </div>
-              <div class="col-4">
-                <h6 class="text-muted mb-1">Net Worth</h6>
-                <h5 class="{% if net_worth_data.net_worth >= 0 %}text-success{% else %}text-danger{% endif %} mb-0">
-                  ${{ "{:,.0f}".format(net_worth_data.net_worth) }}
-                </h5>
+                <h5 class="text-danger mb-0 text-nowrap">${{ "{:,.0f}".format(net_worth_data.total_liabilities) }}</h5>
               </div>
             </div>
             <hr>
             <ul class="list-group list-group-flush">
-              {% if net_worth_data.summary.checking.total != 0 or net_worth_data.summary.checking.accounts %}
+              {# Green for what you own, red for what you owe, as in the totals above. Debts show as plain amounts.
+                 Loans always count as owed; any other line is owed when its balance is below zero. #}
+              {% for key, label in [('checking', 'Checking'), ('savings', 'Savings'), ('credit_card', 'Credit Cards'),
+                                    ('retirement', 'Retirement'), ('brokerage', 'Brokerage'), ('real_estate', 'Real Estate'),
+                                    ('vehicle', 'Vehicles'), ('other_asset', 'Other Assets'), ('loan', 'Loans')] %}
+              {% set group = net_worth_data.summary[key] %}
+              {% if group.total != 0 or group.accounts %}
+              {% set owed = key == 'loan' or group.total < 0 %}
               <li class="list-group-item d-flex justify-content-between py-1 px-0">
-                <span>Checking</span>
-                <span>${{ "{:,.0f}".format(net_worth_data.summary.checking.total) }}</span>
+                <span>{{ label }}</span>
+                <span class="{{ '' if group.total == 0 else ('text-danger' if owed else 'text-success') }}">${{ "{:,.0f}".format(group.total|abs) }}</span>
               </li>
               {% endif %}
-              {% if net_worth_data.summary.savings.total != 0 or net_worth_data.summary.savings.accounts %}
-              <li class="list-group-item d-flex justify-content-between py-1 px-0">
-                <span>Savings</span>
-                <span>${{ "{:,.0f}".format(net_worth_data.summary.savings.total) }}</span>
-              </li>
-              {% endif %}
-              {% if net_worth_data.summary.credit_card.total != 0 or net_worth_data.summary.credit_card.accounts %}
-              <li class="list-group-item d-flex justify-content-between py-1 px-0">
-                <span>Credit Cards</span>
-                <span class="{% if net_worth_data.summary.credit_card.total < 0 %}text-danger{% endif %}">
-                  ${{ "{:,.0f}".format(net_worth_data.summary.credit_card.total) }}
-                </span>
-              </li>
-              {% endif %}
-              {% if net_worth_data.summary.retirement.total != 0 or net_worth_data.summary.retirement.accounts %}
-              <li class="list-group-item d-flex justify-content-between py-1 px-0">
-                <span>Retirement</span>
-                <span class="text-success">${{ "{:,.0f}".format(net_worth_data.summary.retirement.total) }}</span>
-              </li>
-              {% endif %}
-              {% if net_worth_data.summary.brokerage.total != 0 or net_worth_data.summary.brokerage.accounts %}
-              <li class="list-group-item d-flex justify-content-between py-1 px-0">
-                <span>Brokerage</span>
-                <span class="text-success">${{ "{:,.0f}".format(net_worth_data.summary.brokerage.total) }}</span>
-              </li>
-              {% endif %}
-              {% if net_worth_data.summary.real_estate.total != 0 or net_worth_data.summary.real_estate.accounts %}
-              <li class="list-group-item d-flex justify-content-between py-1 px-0">
-                <span>Real Estate</span>
-                <span>${{ "{:,.0f}".format(net_worth_data.summary.real_estate.total) }}</span>
-              </li>
-              {% endif %}
-              {% if net_worth_data.summary.vehicle.total != 0 or net_worth_data.summary.vehicle.accounts %}
-              <li class="list-group-item d-flex justify-content-between py-1 px-0">
-                <span>Vehicles</span>
-                <span>${{ "{:,.0f}".format(net_worth_data.summary.vehicle.total) }}</span>
-              </li>
-              {% endif %}
-              {% if net_worth_data.summary.other_asset.total != 0 or net_worth_data.summary.other_asset.accounts %}
-              <li class="list-group-item d-flex justify-content-between py-1 px-0">
-                <span>Other Assets</span>
-                <span>${{ "{:,.0f}".format(net_worth_data.summary.other_asset.total) }}</span>
-              </li>
-              {% endif %}
-              {% if net_worth_data.summary.loan.total != 0 or net_worth_data.summary.loan.accounts %}
-              <li class="list-group-item d-flex justify-content-between py-1 px-0">
-                <span>Loans</span>
-                <span class="text-danger">${{ "{:,.0f}".format(net_worth_data.summary.loan.total) }}</span>
-              </li>
-              {% endif %}
+              {% endfor %}
             </ul>
           </div>
         </div>
@@ -441,7 +397,7 @@
       <a href="{{ url_for('report.retirement_report') }}" class="text-decoration-none text-reset">
         <div class="card graph-box">
           <div class="card-header">
-            <span class="drag-handle"><i class="fa-solid fa-arrows-alt"></i></span>
+            <span class="drag-handle"><i class="bi bi-arrows-move"></i></span>
             Retirement Accounts
           </div>
           <div class="card-body">
@@ -509,6 +465,5 @@
 </script>
 <script src="{{ url_for('static', filename='js/dashboard/dashboard.js') }}"></script>
 <script src="{{ url_for('static', filename='js/dashboard/charts.js') }}"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='vendor/sortablejs-1.15.0/Sortable.min.js') }}"></script>
 {% endblock %}

@@ -152,8 +152,18 @@ def get_dropdown_options(current_user):
     """
     current_app.logger.debug("Retrieving dropdown options for user: %s", current_user.id)
     if current_user.family_id:
-        categories = Category.query.filter_by(family_id=current_user.family_id).all()
-        accounts = Account.query.filter_by(family_id=current_user.family_id).all()
+        # Only categories with spending, as the chart counts it (money out, transfers left out),
+        # so income categories such as paychecks and empty categories stay out of the list.
+        spending_category_ids = db.session.query(Transaction.category_id).filter(
+            get_family_filter(current_user),
+            Transaction.amount < 0,
+            Transaction.is_transfer.is_(False)
+        ).distinct()
+        categories = Category.query.filter(
+            Category.family_id == current_user.family_id,
+            Category.id.in_(spending_category_ids)
+        ).order_by(Category.name).all()
+        accounts = Account.query.filter_by(family_id=current_user.family_id).order_by(Account.name).all()
         current_app.logger.debug("Found %d categories and %d accounts for family_id: %s",
                                  len(categories), len(accounts), current_user.family_id)
     else:

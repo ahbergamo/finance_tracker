@@ -49,10 +49,14 @@ document.addEventListener("DOMContentLoaded", function() {
     // --- Dashboard Cards Sorting using Sortable ---
     const container = document.getElementById("dashboardContainer");
     if (container) {
-      // Assumes Sortable is loaded via CDN or elsewhere before this script
+      // Sortable is loaded by dashboard.html before this script.
+      // forceFallback uses Sortable's own dragging everywhere. The browser's built-in drag and drop
+      // needs a long press on iPhone and gets cancelled when the page starts scrolling.
       const sortable = new Sortable(container, {
         animation: 150,
         handle: '.drag-handle',
+        forceFallback: true,
+        fallbackTolerance: 3,
         onEnd: function(evt) {
           const orderedIDs = Array.from(container.children).map(card => card.id);
           localStorage.setItem("dashboardOrder", JSON.stringify(orderedIDs));

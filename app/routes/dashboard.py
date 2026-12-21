@@ -144,6 +144,20 @@ def get_category_totals(user_ids, start_date, end_date):
         return []
 
 
+def get_budget_url(budget):
+    """
+    Link to the transactions a budget counts, or to the budgets page if it has no categories.
+    """
+    if not budget.categories:
+        return url_for('budgets.budgets')
+    ids = [c.id for c in budget.categories]
+    # A single category is passed on its own so the transactions page shows it as selected
+    category = {'category_id': ids[0]} if len(ids) == 1 else {'category_ids': ','.join(map(str, ids))}
+    start_date, end_date = budget.get_period()
+    return url_for('transactions.transactions', time_filter='custom',
+                   start_date=start_date, end_date=end_date, **category)
+
+
 def get_budget_details(user_ids):
     """
     Retrieve budget details for the given user IDs.
@@ -154,17 +168,20 @@ def get_budget_details(user_ids):
         for b in budgets:
             budgeted = b.amount
             category_ids = [c.id for c in b.categories]
+            start_date, end_date = b.get_period()
             spent = db.session.query(func.sum(Transaction.amount)).filter(
                 Transaction.user_id.in_(user_ids),
                 Transaction.category_id.in_(category_ids),
-                Transaction.timestamp >= b.start_date,
-                Transaction.timestamp <= b.end_date
+                Transaction.timestamp >= start_date,
+                Transaction.timestamp <= end_date
             ).scalar() or 0
             budget_details.append({
                 'name': b.name,
+                'period': b.get_period_label(),
                 'budgeted': budgeted,
                 'spent': abs(spent),
-                'remaining': budgeted - abs(spent)
+                'remaining': budgeted - abs(spent),
+                'url': get_budget_url(b)
             })
         return budget_details
     except Exception as e:

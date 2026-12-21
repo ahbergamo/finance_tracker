@@ -4,6 +4,15 @@ The Dashboard is your financial command center, providing a quick overview of yo
 
 ![Dashboard Screenshot](../assets/screenshots/Dashboard.png)
 
+## Opening FRacker
+
+Going to FRacker's address shows a short loading screen, then the dashboard (or the login page if you
+aren't logged in). If the first page after a while takes longer, the loading screen stays up until it's ready.
+
+To put FRacker on an iPhone or iPad home screen, open it in Safari, tap **Share**, then **Add to Home Screen**.
+The icon always opens at the loading screen. If you added FRacker before the loading screen existed, remove
+the old icon and add it again.
+
 ## Features
 
 ### Income & Expense Summary

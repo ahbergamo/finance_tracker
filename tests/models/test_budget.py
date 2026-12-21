@@ -117,3 +117,20 @@ def test_budget_multiple_categories(app):
     assert len(budget.categories) == 2, "Budget should be associated with two categories."
     assert category1 in budget.categories, "First category not associated."
     assert category2 in budget.categories, "Second category not associated."
+
+
+@pytest.mark.parametrize("start, end, today, period, label", [
+    (None, None, date(2026, 12, 13), (date(2026, 12, 1), date(2026, 12, 31)), "December 2026"),
+    (None, None, date(2024, 2, 29), (date(2024, 2, 1), date(2024, 2, 29)), "February 2024"),
+    (date(2026, 1, 1), None, date(2026, 12, 13), (date(2026, 12, 1), date(2026, 12, 31)), "December 2026"),
+    (date(2026, 1, 1), date(2026, 1, 31), date(2026, 12, 13), (date(2026, 1, 1), date(2026, 1, 31)), "January 2026"),
+    (date(2026, 1, 1), date(2026, 3, 31), date(2026, 12, 13), (date(2026, 1, 1), date(2026, 3, 31)), "2026-01-01 to 2026-03-31"),
+    (date(2025, 1, 1), date(2026, 1, 31), date(2026, 12, 13), (date(2025, 1, 1), date(2026, 1, 31)), "2025-01-01 to 2026-01-31"),
+])
+def test_budget_period(start, end, today, period, label):
+    """
+    A budget covers its own dates, or the current month when it does not have both.
+    """
+    budget = Budget(start_date=start, end_date=end)
+    assert budget.get_period(today) == period
+    assert budget.get_period_label(today) == label

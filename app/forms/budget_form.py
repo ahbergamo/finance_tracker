@@ -25,7 +25,19 @@ def populate_category_choices(family_id):
         return []
 
 
-class EditBudgetForm(FlaskForm):
+class BudgetDatesMixin:
+    """Require both dates or neither. A budget without dates repeats every month."""
+
+    def validate(self, extra_validators=None):
+        valid = super().validate(extra_validators)
+        dates_ok = not (self.start_date.errors or self.end_date.errors)
+        if dates_ok and bool(self.start_date.data) != bool(self.end_date.data):
+            self.end_date.errors = ["Fill in both dates, or leave both blank to repeat every month."]
+            return False
+        return valid
+
+
+class EditBudgetForm(BudgetDatesMixin, FlaskForm):
     # Form fields for editing a budget
     name = StringField("Budget Name", validators=[DataRequired()])
     amount = MoneyField("Amount", validators=[DataRequired(), NumberRange(min=0)], places=2)
@@ -60,7 +72,7 @@ class EditBudgetForm(FlaskForm):
             field.data = [field.data]  # Ensure data is always a list
 
 
-class AddBudgetForm(FlaskForm):
+class AddBudgetForm(BudgetDatesMixin, FlaskForm):
     # Form fields for adding a new budget
     name = StringField("Budget Name", validators=[DataRequired()])
     amount = MoneyField("Amount", validators=[DataRequired(), NumberRange(min=0)], places=2)

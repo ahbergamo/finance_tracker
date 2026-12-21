@@ -21,4 +21,7 @@ PY
 
 flask db upgrade
 
-exec gunicorn -b 0.0.0.0:5000 --timeout 120 --workers 2 --threads 4 --access-logfile - run:app
+# The access log is gunicorn's standard format plus how long each request took, in milliseconds.
+exec gunicorn -b 0.0.0.0:5000 --timeout 120 --workers 2 --threads 4 --access-logfile - \
+    --access-logformat '%(h)s %(l)s %(u)s %(t)s "%(r)s" %(s)s %(b)s "%(f)s" "%(a)s" %(M)sms' \
+    run:app

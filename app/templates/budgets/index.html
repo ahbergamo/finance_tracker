@@ -14,8 +14,7 @@
         <th>Budgeted Amount</th>
         <th>Spent</th>
         <th>Remaining</th>
-        <th>Start Date</th>
-        <th>End Date</th>
+        <th>Period</th>
         <th>Actions</th>
       </tr>
     </thead>
@@ -37,8 +36,10 @@
         <td class="{% if budget.remaining < 0 %}text-danger{% endif %}">
           ${{ "{:,.2f}".format(budget.remaining) }}
         </td>
-        <td>{{ budget.start_date }}</td>
-        <td>{{ budget.end_date }}</td>
+        <td>
+          {{ budget.period }}
+          {% if budget.repeats_monthly %}<br><small class="text-muted">Repeats every month</small>{% endif %}
+        </td>
         <td>
           <div class="d-inline-flex" style="gap: 0.5rem;">
             <a href="{{ url_for('budgets.edit_budget', budget_id=budget.id) }}" class="btn btn-primary"
@@ -57,7 +58,7 @@
       </tr>
       {% else %}
       <tr>
-        <td colspan="8" class="text-center">No budgets found.</td>
+        <td colspan="7" class="text-center">No budgets found.</td>
       </tr>
       {% endfor %}
     </tbody>

@@ -16,10 +16,12 @@
     <div class="mb-3">
       {{ form.start_date.label(class="form-label") }}
       {{ form.start_date(class="form-control") }}
+      <small class="form-text text-muted">Leave both dates blank to repeat this budget every month.</small>
     </div>
     <div class="mb-3">
       {{ form.end_date.label(class="form-label") }}
       {{ form.end_date(class="form-control") }}
+      {% for error in form.end_date.errors %}<div class="text-danger">{{ error }}</div>{% endfor %}
     </div>
     <div class="mb-3">
       {{ form.category_ids.label(class="form-label") }}

@@ -1,12 +1,15 @@
 /* =======================
    General Layout (Common)
 ========================== */
-html, body {
+html {
     height: 100%;
-    margin: 0;
 }
 
+/* min-height, not height: a body fixed at one screen tall would carry the pinned top bar off the
+   screen once the page scrolls past it. */
 body {
+    min-height: 100%;
+    margin: 0;
     display: flex;
     flex-direction: column;
 }

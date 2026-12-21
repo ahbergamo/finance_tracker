@@ -4,17 +4,31 @@
   <meta charset="UTF-8">
   <title>{% block title %}FRacker{% endblock %}</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+  {# Libraries are served from this app, not from outside sites, so pages load entirely from the home network. #}
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap-5.3.0/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap-icons-1.10.5/bootstrap-icons.min.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/darkmode.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
   <link rel="icon" href="{{ url_for('static', filename='images/favicon.svg') }}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='images/apple-touch-icon.png') }}">
+  <meta name="apple-mobile-web-app-title" content="FRacker">
+  <meta name="theme-color" content="#0d6efd">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  {# "default", not "black-translucent": newer iOS blurs whatever sits under the status bar of a home screen
+     app, and with translucent that was the top bar. This keeps the page below the status bar. #}
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+  {# Loaded here, once, so charts drawn anywhere on a page can use it. #}
+  <script src="{{ url_for('static', filename='vendor/chartjs-4.6.3/chart.umd.min.js') }}"></script>
   {% block extra_head %}{% endblock %}
 <script src="{{ url_for('static', filename='js/theme/darkmode.js') }}"></script>
 </head>
 <body>
-  <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+  {# sticky-top pins the bar to the top edge. Since iOS 26, a home screen app fills the status bar with the
+     colour of an opaque bar pinned there; without one it shows a blurred view of the page underneath. #}
+  <nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top">
     <div class="container-fluid">
       <a class="navbar-brand" href="{% if current_user.is_authenticated %}{{ url_for('dashboard.dashboard') }}{% else %}#{% endif %}">FRacker</a>
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent">
@@ -37,6 +51,7 @@
               <li><a class="dropdown-item" href="{{ url_for('report.monthly_spending', time_filter='year') }}">Monthly Spending</a></li>
               <li><a class="dropdown-item" href="{{ url_for('report.annual_overview') }}">Annual Overview</a></li>
               <li><a class="dropdown-item" href="{{ url_for('report.compare_years_report') }}">Compare Years</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('report.budget_report') }}">Budgets</a></li>
               <li><a class="dropdown-item" href="{{ url_for('report.income_expense', time_filter='year') }}">Income vs. Expense</a></li>
               <li><a class="dropdown-item" href="{{ url_for('report.retirement_report', time_filter='year') }}">Retirement Report</a></li>
               <li><a class="dropdown-item" href="{{ url_for('report.net_worth_report') }}">Net Worth</a></li>
@@ -102,10 +117,9 @@
   </div>
   <footer class="bg-body-tertiary text-center text-muted py-3">
     <small>FRacker v{{ version }} | <a href="https://github.com/ahbergamo/finance_tracker/issues" target="_blank">
-      <img src="https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png" alt="GitHub" width="16" height="16"> Report an Issue</a></small>
+      <i class="bi bi-github" aria-hidden="true"></i> Report an Issue</a></small>
   </footer>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{{ url_for('static', filename='vendor/bootstrap-5.3.0/bootstrap.bundle.min.js') }}"></script>
   <script src="{{ url_for('static', filename='js/ui/tooltips.js') }}"></script>
   {% block extra_js %}{% endblock %}
 </body>
