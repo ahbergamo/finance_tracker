@@ -54,6 +54,20 @@ See how spending and income in every category changed between two years:
 - Refunds are subtracted from spending, and transfers are left out
 - Click an amount to see the transactions behind it
 
+### Budgets
+
+**Path:** Reports → Budgets
+
+See how each budget did, month by month:
+
+- Pick **This year**, **Last 3, 6 or 12 months**, **Last year**, or your own months
+- "Last 3 months" means the last three months that have ended, so the current month is left out
+- Each budget shows a chart of monthly spending against its limit, and a table with how far over or under you were
+- The summary counts how many finished months stayed under budget and gives the average per month
+- The current month is marked "so far": it counts in the totals but not in months under budget
+- A budget with its own start and end dates shows one line for its whole period
+- Amounts are rounded to the dollar and refunds are subtracted. Click an amount to see the transactions behind it
+
 ### Income & Expense Report
 
 **Path:** Reports → Income & Expense

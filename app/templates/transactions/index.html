@@ -8,14 +8,14 @@
     </div>
     <div>
       <a href="{{ url_for('transactions.import_transactions') }}" class="btn btn-outline-primary btn-sm me-2">
-        <i class="fas fa-upload"></i> Import Transactions
+        <i class="bi bi-upload"></i> Import Transactions
       </a>
       <a href="{{ url_for('transactions.add_transaction') }}" class="btn btn-outline-primary btn-sm me-2">
-        <i class="fas fa-plus"></i> Add Transaction
+        <i class="bi bi-plus-lg"></i> Add Transaction
       </a>
       <a href="{{ url_for('transactions.download_transactions_csv', **request.args) }}"
         class="btn btn-outline-primary btn-sm">
-        <i class="fas fa-file-download"></i> Download CSV
+        <i class="bi bi-file-earmark-arrow-down"></i> Download CSV
       </a>
     </div>
   </div>

@@ -1,6 +1,6 @@
-from flask import Flask, redirect, url_for, render_template
+from flask import Flask, url_for, render_template
 from flask_sqlalchemy import SQLAlchemy
-from flask_login import LoginManager, current_user
+from flask_login import LoginManager
 from flask_migrate import Migrate
 from flask_wtf import CSRFProtect
 import os
@@ -24,8 +24,16 @@ csrf = CSRFProtect()
 config_object = os.environ.get("FLASK_CONFIG", "config.config.DevelopmentConfig")
 
 
+class FRackerFlask(Flask):
+    def get_send_file_max_age(self, filename):
+        """Let browsers keep files in static/vendor/ for a year: their folder names include the version."""
+        if filename and filename.replace("\\", "/").startswith("vendor/"):
+            return 365 * 24 * 60 * 60
+        return super().get_send_file_max_age(filename)
+
+
 def create_app(test_config=None):
-    app = Flask(__name__)
+    app = FRackerFlask(__name__)
 
     if test_config:
         app.config.update(test_config)
@@ -101,13 +109,11 @@ def create_app(test_config=None):
     app.register_blueprint(help_bp)
     app.register_blueprint(balance_history_bp)
 
-    # Default route that redirects to the login page
+    # Loading screen that appears at once and then opens the dashboard (or the login page).
+    # It doesn't touch the database, so it shows even when the first database call is slow.
     @app.route("/")
     def index():
-        if current_user.is_authenticated:
-            return redirect(url_for("dashboard.dashboard"))
-        else:
-            return redirect(url_for("auth.login"))
+        return render_template("start.html", next_url=url_for("dashboard.dashboard"))
 
     # Register global error handlers
     @app.errorhandler(404)

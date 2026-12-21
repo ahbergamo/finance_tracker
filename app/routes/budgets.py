@@ -58,11 +58,12 @@ def calculate_budget_details(user_budgets, family_user_ids):
     for budget in user_budgets:
         try:
             category_ids = [category.id for category in budget.categories]
+            start_date, end_date = budget.get_period()
             total_spent = db.session.query(func.sum(Transaction.amount)).filter(
                 Transaction.user_id.in_(family_user_ids),
                 Transaction.category_id.in_(category_ids),
-                Transaction.timestamp >= budget.start_date,
-                Transaction.timestamp <= budget.end_date
+                Transaction.timestamp >= start_date,
+                Transaction.timestamp <= end_date
             ).scalar() or 0
 
             remaining = budget.amount - abs(total_spent)
@@ -73,8 +74,8 @@ def calculate_budget_details(user_budgets, family_user_ids):
                 "amount": budget.amount,
                 "spent": total_spent,
                 "remaining": remaining,
-                "start_date": budget.start_date.strftime("%Y-%m-%d") if budget.start_date else "N/A",
-                "end_date": budget.end_date.strftime("%Y-%m-%d") if budget.end_date else "N/A",
+                "period": budget.get_period_label(),
+                "repeats_monthly": budget.repeats_monthly,
                 "categories": [category.name for category in budget.categories]
             })
         except Exception as e:

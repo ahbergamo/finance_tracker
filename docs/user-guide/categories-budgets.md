@@ -89,7 +89,7 @@ Budgets help you control spending and achieve financial goals.
 |-------|-------------|---------|
 | **Name** | Descriptive budget name | "March 2025 Food Budget" |
 | **Amount** | Budget limit in dollars | $800.00 |
-| **Start Date** | When budget period begins | 2025-03-01 |
+| **Start Date** | When budget period begins. Leave both dates blank to repeat every month | 2025-03-01 |
 | **End Date** | When budget period ends | 2025-03-31 |
 | **Categories** | Which categories to include | Groceries, Dining Out |
 
@@ -101,10 +101,12 @@ Budgets help you control spending and achieve financial goals.
 ```
 Name: "Monthly Groceries"
 Amount: $500
-Start: First day of month
-End: Last day of month
+Start: (blank)
+End: (blank)
 Categories: Groceries
 ```
+
+Without dates, a budget repeats every month and always shows the current one.
 
 **Quarterly Budgets:**
 ```
@@ -165,12 +167,8 @@ Deleting a budget doesn't affect your transactions, only removes the budget trac
 
 ### Budget Reports
 
-View detailed budget performance:
-
-1. Click on a budget name
-2. See breakdown by category
-3. View spending timeline
-4. Identify over-budget categories
+To see how your budgets did over several months, open **Reports → Budgets**. It shows each budget month by
+month: what you spent, the limit, and how far over or under you were. See [Budgets report](reports.md#budgets).
 
 ## Budget Strategies
 

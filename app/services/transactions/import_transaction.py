@@ -142,9 +142,10 @@ def apply_import_rules(transactions_data, acc_type_obj):
         list: A list of processed transaction data with applied rules.
     """
     processed_data = []
+    # Oldest rule first, so when two rules match, the newer one decides the category.
     rules = ImportRule.query.filter(
         (ImportRule.account_type.is_(None)) | (ImportRule.account_type == acc_type_obj.name)
-    ).all()
+    ).order_by(ImportRule.id).all()
 
     local_seen = set()  # Track keys within the current file
 

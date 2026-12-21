@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+{% block title %}Budget Report{% endblock %}
+
+{# Whole dollars keep the tables easy to read; the transactions behind each amount show the cents. #}
+{% macro money(value) %}{{ "-" if value <= -0.5 else "" }}${{ "{:,.0f}".format(value|abs) }}{% endmacro %}
+
+{% macro transactions_url(budget, start, end) -%}
+{%- if budget.category_ids|length == 1 -%}
+{{ url_for('transactions.transactions', time_filter='custom', start_date=start, end_date=end, category_id=budget.category_ids[0]) }}
+{%- else -%}
+{{ url_for('transactions.transactions', time_filter='custom', start_date=start, end_date=end, category_ids=budget.category_ids|join(',')) }}
+{%- endif -%}
+{%- endmacro %}
+
+{% macro over_under(left) -%}
+{%- if left > -0.5 -%}
+<span class="text-success"><i class="bi bi-check-circle" aria-hidden="true"></i> {{ money(left) }} under</span>
+{%- else -%}
+<span class="text-danger"><i class="bi bi-x-circle" aria-hidden="true"></i> {{ money(-left) }} over</span>
+{%- endif -%}
+{%- endmacro %}
+
+{% block content %}
+<div class="container">
+  <h1 class="mb-4">Budgets</h1>
+
+  <form method="GET" action="{{ url_for('report.budget_report') }}" class="row g-3 mb-3" id="budget-range-form">
+    <div class="col-md-3">
+      <label for="range" class="form-label">Show</label>
+      <select name="range" id="range" class="form-select">
+        {% for key, label in ranges %}
+        <option value="{{ key }}" {% if key == range_key %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-2 custom-months">
+      <label for="start" class="form-label">From</label>
+      <input type="month" name="start" id="start" class="form-control" value="{{ first_month.strftime('%Y-%m') }}">
+    </div>
+    <div class="col-6 col-md-2 custom-months">
+      <label for="end" class="form-label">To</label>
+      <input type="month" name="end" id="end" class="form-control" value="{{ last_month.strftime('%Y-%m') }}">
+    </div>
+    <div class="col-md-2 align-self-end">
+      <button type="submit" class="btn btn-primary">Apply</button>
+    </div>
+  </form>
+
+  <p class="text-muted">
+    {{ first_month.strftime("%B %Y") }}{% if first_month != last_month %} to {{ last_month.strftime("%B %Y") }}{% endif %}.
+    Amounts are rounded to the dollar and refunds are subtracted. A month that isn't over yet counts in the totals but not in months under budget.
+    Click an amount to see its transactions.
+  </p>
+
+  {% if not budgets %}
+  <p class="text-muted">
+    No budgets cover these months. <a href="{{ url_for('budgets.add_budget_page') }}">Add a budget</a> to start tracking.
+  </p>
+  {% endif %}
+
+  {% for budget in budgets %}
+  {% set summary = budget.summary %}
+  <div class="card mb-4 budget-history" id="budget-{{ budget.id }}">
+    <div class="card-header">
+      <h5 class="mb-0">{{ budget.name }}</h5>
+      <small class="text-muted">
+        {{ money(budget.amount) }}{% if budget.repeats_monthly %} a month{% endif %}
+        &middot; {{ budget.categories or "No categories" }}
+      </small>
+    </div>
+    <div class="card-body px-2 px-sm-3">
+      <p class="mb-2 budget-summary">
+        Spent <strong>{{ money(summary.spent) }}</strong> of {{ money(summary.limit) }}: {{ over_under(summary.left) }}.
+        {% if budget.repeats_monthly and summary.finished_count %}
+        <br>Under budget in <strong>{{ summary.under_count }} of {{ summary.finished_count }}</strong>
+        finished month{{ "s" if summary.finished_count != 1 }}, averaging {{ money(summary.average) }} a month.
+        {% endif %}
+      </p>
+
+      {% if budget.repeats_monthly and budget.rows|length > 1 %}
+      {% set labels = [] %}
+      {% for row in budget.rows %}{% set _ = labels.append(row.start.strftime("%b" if first_month.year == last_month.year else "%b %y")) %}{% endfor %}
+      <div class="budget-chart mb-3" style="position: relative; height: 220px;">
+        <canvas role="img" aria-label="Spending each month for {{ budget.name }}, compared with the limit. The table below has the numbers."
+                data-labels='{{ labels|tojson }}'
+                data-spent='{{ budget.rows|map(attribute="spent")|list|tojson }}'
+                data-limit="{{ budget.amount }}"></canvas>
+      </div>
+      {% endif %}
+
+      <div class="table-responsive">
+        <table class="table table-sm table-striped mb-0">
+          <thead>
+            <tr>
+              <th>{{ "Month" if budget.repeats_monthly else "Period" }}</th>
+              <th class="text-end">Spent</th>
+              {# A monthly budget's limit is the same every month and is shown in the header, so only dated budgets list it. #}
+              {% if not budget.repeats_monthly %}<th class="text-end">Limit</th>{% endif %}
+              <th class="text-end">Result</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in budget.rows %}
+            <tr>
+              <td><span class="{{ 'text-nowrap' if budget.repeats_monthly }}">{{ row.label }}</span>{% if not row.finished %} <small class="text-muted">(so far)</small>{% endif %}</td>
+              <td class="text-end">
+                {% if budget.category_ids %}<a href="{{ transactions_url(budget, row.start, row.end) }}">{{ money(row.spent) }}</a>{% else %}{{ money(row.spent) }}{% endif %}
+              </td>
+              {% if not budget.repeats_monthly %}<td class="text-end">{{ money(row.limit) }}</td>{% endif %}
+              <td class="text-end text-nowrap">{{ over_under(row.left) }}</td>
+            </tr>
+            {% endfor %}
+            {% if budget.rows|length > 1 %}
+            <tr class="fw-bold">
+              <td>Total</td>
+              <td class="text-end">{{ money(summary.spent) }}</td>
+              <td class="text-end text-nowrap">{{ over_under(summary.left) }}</td>
+            </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    // Show the month pickers only when "Pick months" is chosen.
+    const range = document.getElementById('range');
+    const toggleMonths = () => document.querySelectorAll('.custom-months').forEach(
+      el => el.classList.toggle('d-none', range.value !== 'custom'));
+    range.addEventListener('change', toggleMonths);
+    toggleMonths();
+
+    if (typeof Chart === 'undefined') return;
+    const css = getComputedStyle(document.documentElement);
+    const text = css.getPropertyValue('--bs-body-color').trim() || '#212529';
+    const muted = css.getPropertyValue('--bs-secondary-color').trim() || '#6c757d';
+    const grid = css.getPropertyValue('--bs-border-color').trim() || '#dee2e6';
+    const bar = css.getPropertyValue('--bs-primary').trim() || '#0d6efd';
+    const money = v => '$' + Math.round(v).toLocaleString();
+
+    document.querySelectorAll('.budget-chart canvas').forEach(canvas => {
+      const labels = JSON.parse(canvas.dataset.labels);
+      const spent = JSON.parse(canvas.dataset.spent);
+      const limit = Number(canvas.dataset.limit);
+      new Chart(canvas, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: 'Spent',
+              data: spent,
+              backgroundColor: bar,
+              borderRadius: 4,
+              maxBarThickness: 28,
+              order: 2
+            },
+            {
+              label: 'Limit',
+              type: 'line',
+              data: labels.map(() => limit),
+              borderColor: text,
+              borderWidth: 2,
+              borderDash: [6, 4],
+              pointRadius: 0,
+              pointHitRadius: 0,
+              order: 1
+            }
+          ]
+        },
+        options: {
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { labels: { color: text, boxWidth: 14 } },
+            tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ' + money(ctx.parsed.y) } }
+          },
+          scales: {
+            x: { ticks: { color: muted }, grid: { display: false } },
+            y: { beginAtZero: true, ticks: { color: muted, callback: money }, grid: { color: grid } }
+          }
+        }
+      });
+    });
+  })();
+</script>
+{% endblock %}

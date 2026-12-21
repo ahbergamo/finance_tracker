@@ -9,8 +9,8 @@
     padding: 1rem;
     border-right: 1px solid #ddd;
     position: sticky;
-    top: 1rem;
-    height: calc(100vh - 2rem);
+    top: 4.5rem; /* below the pinned top bar */
+    height: calc(100vh - 5.5rem);
     overflow-y: auto;
   }
   

@@ -24,4 +24,7 @@ docker compose -f docker_pi/docker-compose.yml ps
 docker compose -f docker_pi/docker-compose.yml logs -f finance_tracker
 ```
 
+Each request in the log ends with how long the app took to answer it, such as `85ms`. If pages feel slow
+but these numbers are small, the delay is between the browser and the Pi rather than in the app or database.
+
 This setup serves plain HTTP and is meant for a home network only. Do not expose port 1310 to the internet.

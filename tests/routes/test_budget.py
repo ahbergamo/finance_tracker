@@ -1,8 +1,10 @@
 import datetime
 import pytest
 from app import db
+from app.models.account import Account
 from app.models.budget import Budget
 from app.models.category import Category
+from app.models.transaction import Transaction
 from app.models.user import User
 from tests.routes.utils import login
 
@@ -171,3 +173,43 @@ def test_edit_budget(client, app):
         edited = db.session.get(Budget, budget_id)
         assert edited.name == "Edited Budget"
         assert float(edited.amount) == 800.00
+
+
+@pytest.mark.parametrize("dates, saved", [
+    ({}, True),
+    ({"start_date": "2025-01-01", "end_date": "2025-01-31"}, True),
+    ({"start_date": "2025-01-01"}, False),
+    ({"end_date": "2025-01-31"}, False),
+])
+def test_add_budget_needs_both_dates_or_neither(client, dates, saved):
+    """
+    Test that a budget can have both dates or none, and that one missing date is explained.
+    """
+    login(client, "user1", "test123")
+    category = Category.query.filter_by(family_id=User.query.filter_by(username="user1").one().family_id).first()
+    response = client.post("/budgets/add", data={"name": "Dates", "amount": "10", "category_ids": [category.id], **dates}, follow_redirects=True)
+    assert (Budget.query.filter_by(name="Dates").count() == 1) is saved
+    assert (b"Fill in both dates" in response.data) is not saved
+
+
+def test_clearing_dates_makes_a_budget_repeat(client):
+    """
+    Test that a budget with past dates counts the current month once its dates are cleared.
+    """
+    user = User.query.filter_by(username="user1").one()
+    category = Category(name="TestBudgetCat", family_id=user.family_id)
+    budget = Budget(name="Food", amount=100, user_id=user.id, categories=[category],
+                    start_date=datetime.date(2024, 1, 1), end_date=datetime.date(2024, 1, 31))
+    account = Account.query.filter_by(family_id=user.family_id).first()
+    db.session.add(budget)
+    for amount, when in ((-25, datetime.datetime(2024, 1, 5)), (-40, datetime.datetime.combine(datetime.date.today().replace(day=1), datetime.time()))):
+        db.session.add(Transaction(amount=amount, description="Test", timestamp=when, user_id=user.id, category=category, account_id=account.id))
+    db.session.commit()
+    login(client, "user1", "test123")
+
+    page = client.get("/budgets").get_data(as_text=True)
+    assert "January 2024" in page and "$-25.00" in page and "Repeats every month" not in page
+
+    client.post(f"/budgets/edit/{budget.id}", data={"name": "Food", "amount": "100", "start_date": "", "end_date": "", "category_ids": [category.id]})
+    page = client.get("/budgets").get_data(as_text=True)
+    assert "$-40.00" in page and "$-25.00" not in page and "Repeats every month" in page
